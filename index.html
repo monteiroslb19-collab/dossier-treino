@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dossier de Treino — Plataforma do Clube</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --pitch:#14532D; --grass:#2F9E44; --amber:#E8A33D; --rose:#C1453B;
+    --ink:#1A1D1F; --paper:#F6F4EE; --card:#FFFFFF; --line:#DCE3DB; --muted:#7A8780;
+    --display:'Oswald',sans-serif; --body:'Inter',sans-serif; --mono:'IBM Plex Mono',monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:var(--body);background:var(--paper);color:var(--ink)}
+  a{color:var(--pitch)}
+  .hidden{display:none!important}
+  input,select,textarea,button{font-family:inherit}
+  input,select,textarea{width:100%;padding:.55rem .7rem;border:1px solid var(--line);border-radius:.55rem;font-size:.9rem;background:#fff}
+  label{display:block;margin-bottom:.75rem}
+  label .lbl{display:block;font-size:.72rem;font-weight:600;color:var(--muted);margin-bottom:.25rem}
+  .btn{display:inline-flex;align-items:center;gap:.4rem;border:none;border-radius:.55rem;padding:.55rem .9rem;font-size:.88rem;font-weight:600;color:#fff;background:var(--pitch);cursor:pointer}
+  .btn.amber{background:var(--amber)} .btn.rose{background:var(--rose)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost.danger{color:var(--rose)}
+  .btn:disabled{opacity:.55;cursor:not-allowed}
+  .badge{display:inline-flex;align-items:center;padding:.1rem .5rem;border-radius:1rem;font-size:.72rem;font-weight:600;font-family:var(--mono)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:.85rem;padding:1rem}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:.75rem}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+  .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem}
+  .muted{color:var(--muted)} .mono{font-family:var(--mono)}
+  h2{font-family:var(--display);font-weight:600;letter-spacing:.02em;margin:.2rem 0}
+  /* layout */
+  header.top{background:var(--pitch);color:#fff}
+  .wrap{max-width:60rem;margin:0 auto;padding:0 1rem}
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:.9rem 1rem}
+  .eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;opacity:.85}
+  nav.tabs{display:flex;gap:.4rem;overflow-x:auto;padding:0 1rem .8rem}
+  nav.tabs::-webkit-scrollbar{display:none}
+  .tab{white-space:nowrap;border:none;border-radius:1rem;padding:.45rem .9rem;font-size:.85rem;font-weight:600;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+  .tab.active{background:var(--paper);color:var(--pitch)}
+  main{max-width:60rem;margin:0 auto;padding:1.1rem 1rem 4rem}
+  .stack>*+*{margin-top:.5rem}
+  .sectionhdr{margin-bottom:1rem}
+  .sectionhdr .line{height:1px;background:var(--line);margin-top:.5rem}
+  /* auth */
+  .authwrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1rem}
+  .authcard{background:#fff;border:1px solid var(--line);border-radius:1rem;padding:1.6rem;max-width:24rem;width:100%}
+  .toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:.6rem;font-size:.85rem;z-index:90;opacity:0;transition:opacity .2s}
+  .toast.show{opacity:1}
+  .modal-bg{position:fixed;inset:0;background:rgba(20,24,21,.55);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:80}
+  .modal{background:#fff;border-radius:1rem;max-width:34rem;width:100%;max-height:92vh;overflow:auto;padding:1.2rem}
+  .pill{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:1rem;padding:.3rem .7rem;font-size:.8rem;font-weight:600}
+  .pill.on{background:var(--pitch);color:#fff;border-color:var(--pitch)}
+  .item{display:flex;align-items:center;justify-content:space-between;gap:.6rem;background:#fff;border:1px solid var(--line);border-radius:.7rem;padding:.6rem .8rem}
+  .iconbtn{border:none;background:none;cursor:pointer;padding:.25rem;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  th,td{text-align:left;padding:.45rem .4rem;border-bottom:1px solid var(--line)}
+  @media (max-width:520px){.grid3{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- AUTH VIEW -->
+<div id="authView" class="authwrap">
+  <div class="authcard">
+    <div class="eyebrow" style="color:var(--pitch)">Dossier de Treino</div>
+    <h2 style="font-size:1.5rem;margin-bottom:.2rem">Plataforma do Clube</h2>
+    <p class="muted" style="font-size:.85rem;margin-top:0">Entra com a tua conta de treinador.</p>
+    <div id="authError" class="hidden" style="background:#fdecea;color:var(--rose);padding:.5rem .7rem;border-radius:.5rem;font-size:.82rem;margin-bottom:.7rem"></div>
+    <div id="signupFields" class="hidden">
+      <label><span class="lbl">Nome completo</span><input id="suName" placeholder="O teu nome" /></label>
+    </div>
+    <label><span class="lbl">Email</span><input id="auEmail" type="email" placeholder="treinador@clube.pt" /></label>
+    <label><span class="lbl">Palavra-passe</span><input id="auPass" type="password" placeholder="••••••••" /></label>
+    <button id="authBtn" class="btn" style="width:100%;justify-content:center;margin-top:.3rem">Entrar</button>
+    <p style="text-align:center;font-size:.82rem;margin-top:.9rem" class="muted">
+      <span id="toggleText">Ainda não tens conta?</span>
+      <a id="toggleAuth" href="#" style="font-weight:600">Criar conta</a>
+    </p>
+  </div>
+</div>
+
+<!-- APP VIEW -->
+<div id="appView" class="hidden">
+  <header class="top">
+    <div class="topbar wrap">
+      <div>
+        <div class="eyebrow"><span style="display:inline-block;width:.45rem;height:.45rem;border-radius:50%;background:var(--amber);margin-right:.4rem"></span>Dossier de Treino</div>
+        <div id="clubName" style="font-family:var(--display);font-weight:600;font-size:1.25rem">Plataforma do Clube</div>
+      </div>
+      <div style="text-align:right">
+        <div id="userName" style="font-size:.85rem;font-weight:600"></div>
+        <div style="display:flex;gap:.4rem;align-items:center;justify-content:flex-end;margin-top:.2rem">
+          <span id="roleBadge" class="badge" style="background:rgba(255,255,255,.18);color:#fff"></span>
+          <a id="logoutBtn" href="#" style="color:#fff;font-size:.78rem;opacity:.85">Sair</a>
+        </div>
+      </div>
+    </div>
+    <nav class="tabs wrap" id="tabs"></nav>
+  </header>
+  <main id="content"></main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast" class="toast"></div>
+
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL = "https://yewiedflluyffnliahqg.supabase.co";
+const SUPABASE_KEY = "sb_publishable_QoNdkye8TbV5UsVVe3yPhw_U2F1rpM7";
+const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+/* ---------- state ---------- */
+let me = null;            // profile {id, full_name, role}
+let teams = [];           // teams I can see
+let activeTeam = null;    // team id
+let activeTab = "equipa";
+let cache = {};           // misc
+
+const $ = (s, r=document) => r.querySelector(s);
+const el = (tag, props={}, ...kids) => {
+  const n = document.createElement(tag);
+  Object.entries(props).forEach(([k,v])=>{
+    if(k==="class")n.className=v; else if(k==="html")n.innerHTML=v;
+    else if(k.startsWith("on"))n.addEventListener(k.slice(2).toLowerCase(),v);
+    else if(v!=null)n.setAttribute(k,v);
+  });
+  kids.flat().forEach(c=>n.append(c?.nodeType?c:document.createTextNode(c)));
+  return n;
+};
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200);}
+function fmtShort(iso){if(!iso)return"—";const[y,m,d]=iso.split("-");return `${d}/${m}`;}
+function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+
+/* ---------- auth ---------- */
+let authMode = "login";
+function showAuthError(msg){const e=$("#authError");e.textContent=msg;e.classList.toggle("hidden",!msg);}
+$("#toggleAuth").addEventListener("click",(e)=>{
+  e.preventDefault(); authMode = authMode==="login"?"signup":"login";
+  $("#signupFields").classList.toggle("hidden",authMode==="login");
+  $("#authBtn").textContent = authMode==="login"?"Entrar":"Criar conta";
+  $("#toggleText").textContent = authMode==="login"?"Ainda não tens conta?":"Já tens conta?";
+  $("#toggleAuth").textContent = authMode==="login"?"Criar conta":"Entrar";
+  showAuthError("");
+});
+$("#authBtn").addEventListener("click", async ()=>{
+  showAuthError("");
+  const email=$("#auEmail").value.trim(), pass=$("#auPass").value;
+  if(!email||!pass)return showAuthError("Preenche email e palavra-passe.");
+  $("#authBtn").disabled=true;
+  try{
+    if(authMode==="signup"){
+      const name=$("#suName").value.trim();
+      const {error}=await sb.auth.signUp({email,password:pass,options:{data:{full_name:name}}});
+      if(error)throw error;
+      toast("Conta criada. Já podes entrar.");
+    }else{
+      const {error}=await sb.auth.signInWithPassword({email,password:pass});
+      if(error)throw error;
+    }
+  }catch(err){showAuthError(err.message||"Erro de autenticação.");}
+  finally{$("#authBtn").disabled=false;}
+});
+$("#logoutBtn").addEventListener("click",async(e)=>{e.preventDefault();await sb.auth.signOut();});
+
+sb.auth.onAuthStateChange((_e,session)=>{ session ? boot() : showAuth(); });
+
+function showAuth(){me=null;$("#appView").classList.add("hidden");$("#authView").classList.remove("hidden");}
+
+async function boot(){
+  const {data:{user}}=await sb.auth.getUser();
+  if(!user)return showAuth();
+  const {data:prof}=await sb.from("profiles").select("*").eq("id",user.id).single();
+  me = prof || {id:user.id,full_name:user.email,role:"treinador"};
+  $("#authView").classList.add("hidden");$("#appView").classList.remove("hidden");
+  $("#userName").textContent = me.full_name||user.email;
+  $("#roleBadge").textContent = me.role==="coordenador"?"Coordenador":"Treinador";
+  await loadTeams();
+  renderTabs(); render();
+}
+
+async function loadTeams(){
+  const {data}=await sb.from("teams").select("*").order("name");
+  teams = data||[];
+  if(!activeTeam && teams.length) activeTeam = teams[0].id;
+  if(activeTeam && !teams.find(t=>t.id===activeTeam)) activeTeam = teams[0]?.id||null;
+}
+
+/* ---------- tabs ---------- */
+const TABS=[
+  {k:"equipa",label:"Equipa"},{k:"exercicios",label:"Exercícios"},
+  {k:"sessoes",label:"Sessões"},{k:"presencas",label:"Presenças"},
+  {k:"avaliacoes",label:"Avaliações"},{k:"gestao",label:"Gestão"},
+];
+function renderTabs(){
+  const nav=$("#tabs");nav.innerHTML="";
+  TABS.forEach(t=>{
+    if(t.k==="gestao" && me.role!=="coordenador")return;
+    nav.append(el("button",{class:"tab"+(activeTab===t.k?" active":""),onClick:()=>{activeTab=t.k;renderTabs();render();}},t.label));
+  });
+}
+
+/* ---------- team selector ---------- */
+function teamSelector(){
+  if(!teams.length)return el("div",{class:"muted",style:"font-size:.85rem"},"Sem equipas. ", me.role==="coordenador"?"Cria uma no separador Gestão.":"Pede ao coordenador para te associar a uma equipa.");
+  const sel=el("select",{onChange:(e)=>{activeTeam=e.target.value;render();},style:"max-width:18rem"});
+  teams.forEach(t=>{const o=el("option",{value:t.id},t.name+(t.escalao?` · ${t.escalao}`:""));if(t.id===activeTeam)o.selected=true;sel.append(o);});
+  return el("label",{},el("span",{class:"lbl"},"Equipa ativa"),sel);
+}
+
+/* ---------- modal ---------- */
+function openModal(title, bodyNode){
+  const root=$("#modalRoot");
+  const bg=el("div",{class:"modal-bg",onClick:(e)=>{if(e.target===bg)root.innerHTML="";}});
+  const m=el("div",{class:"modal"});
+  m.append(el("div",{class:"row",style:"margin-bottom:1rem"},el("h2",{style:"font-size:1.2rem"},title),el("button",{class:"iconbtn",onClick:()=>root.innerHTML="",style:"font-size:1.2rem"},"✕")));
+  m.append(bodyNode);
+  bg.append(m);root.innerHTML="";root.append(bg);
+  return ()=>root.innerHTML="";
+}
+function confirmDialog(title,msg,onYes){
+  const body=el("div",{});
+  body.append(el("p",{class:"muted",style:"font-size:.9rem"},msg));
+  const close=()=>{$("#modalRoot").innerHTML="";};
+  body.append(el("div",{class:"row",style:"justify-content:flex-end;margin-top:1rem;gap:.5rem"},
+    el("button",{class:"btn ghost",onClick:close},"Cancelar"),
+    el("button",{class:"btn rose",onClick:()=>{close();onYes();}},"Confirmar")));
+  openModal(title,body);
+}
+
+/* ---------- render dispatcher ---------- */
+function render(){
+  const c=$("#content");c.innerHTML="";
+  const map={equipa:viewEquipa,exercicios:viewExercicios,sessoes:viewSessoes,presencas:viewPresencas,avaliacoes:viewAvaliacoes,gestao:viewGestao};
+  (map[activeTab]||viewEquipa)(c);
+}
+function sectionHeader(c,title,sub,action){
+  const h=el("div",{class:"sectionhdr"});
+  h.append(el("div",{class:"row"},el("h2",{style:"font-size:1.25rem"},title),action||el("span")));
+  if(sub)h.append(el("div",{class:"muted",style:"font-size:.85rem"},sub));
+  h.append(el("div",{class:"line"}));
+  c.append(h);
+}
+
+/* ===================== EQUIPA ===================== */
+async function viewEquipa(c){
+  c.append(teamSelector());
+  sectionHeader(c,"Equipa","Plantel da equipa selecionada",
+    activeTeam?el("button",{class:"btn",onClick:()=>playerForm()},"+ Atleta"):null);
+  if(!activeTeam)return;
+  const {data:players}=await sb.from("players").select("*").eq("team_id",activeTeam).order("number");
+  const {data:att}=await sb.from("attendance").select("player_id,status");
+  const wrap=el("div",{class:"stack"});
+  if(!players?.length)wrap.append(el("div",{class:"muted",style:"padding:1.5rem 0;text-align:center;font-size:.9rem"},"Sem atletas. Adiciona o plantel."));
+  (players||[]).forEach(p=>{
+    const mine=(att||[]).filter(a=>a.player_id===p.id);
+    const pres=mine.filter(a=>a.status==="presente").length;
+    const pct=mine.length?Math.round(pres/mine.length*100):null;
+    wrap.append(el("div",{class:"item"},
+      el("div",{class:"row",style:"justify-content:flex-start;gap:.7rem"},
+        el("span",{class:"badge",style:"background:rgba(20,83,45,.1);color:var(--pitch);width:2rem;justify-content:center"},p.number??"—"),
+        el("div",{},el("div",{style:"font-weight:600"},p.name),el("div",{class:"muted",style:"font-size:.78rem"},p.position||""))),
+      el("div",{class:"row",style:"gap:.4rem"},
+        pct!=null?el("span",{class:"badge",style:`background:${pct>=75?"rgba(47,158,68,.15)":pct>=50?"rgba(232,163,61,.15)":"rgba(193,69,59,.15)"};color:${pct>=75?"var(--grass)":pct>=50?"var(--amber)":"var(--rose)"}`},pct+"%"):el("span"),
+        el("button",{class:"iconbtn",onClick:()=>playerForm(p)},"✎"),
+        el("button",{class:"iconbtn",style:"color:var(--rose)",onClick:()=>confirmDialog("Eliminar atleta","Remove o atleta do plantel.",async()=>{await sb.from("players").delete().eq("id",p.id);render();})},"🗑"))));
+  });
+  c.append(wrap);
+}
+function playerForm(p){
+  const b=el("div",{});
+  const name=el("input",{value:p?.name||"",placeholder:"Nome"});
+  const num=el("input",{type:"number",value:p?.number??"",placeholder:"Nº"});
+  const pos=el("select",{});["Guarda-Redes","Defesa","Médio","Avançado"].forEach(x=>{const o=el("option",{value:x},x);if(p?.position===x)o.selected=true;pos.append(o);});
+  b.append(el("label",{},el("span",{class:"lbl"},"Nome"),name),
+    el("label",{},el("span",{class:"lbl"},"Número"),num),
+    el("label",{},el("span",{class:"lbl"},"Posição"),pos));
+  b.append(el("button",{class:"btn",onClick:async()=>{
+    if(!name.value.trim())return;
+    const payload={team_id:activeTeam,name:name.value.trim(),number:num.value?Number(num.value):null,position:pos.value};
+    if(p)await sb.from("players").update(payload).eq("id",p.id);
+    else await sb.from("players").insert(payload);
+    $("#modalRoot").innerHTML="";render();
+  }},"Guardar"));
+  openModal(p?"Editar atleta":"Novo atleta",b);
+}
+
+/* ===================== EXERCÍCIOS (biblioteca partilhada) ===================== */
+async function viewExercicios(c){
+  sectionHeader(c,"Biblioteca de Exercícios","Partilhada por toda a equipa técnica",
+    el("button",{class:"btn",onClick:()=>exerciseForm()},"+ Exercício"));
+  const {data:cats}=await sb.from("exercise_categories").select("*").order("name");
+  cache.cats=cats||[];
+  const {data:exs}=await sb.from("exercises").select("*, exercise_categories(name)").order("created_at",{ascending:false});
+  const grid=el("div",{style:"display:grid;grid-template-columns:1fr 1fr;gap:.6rem"});
+  if(!exs?.length)grid.append(el("div",{class:"muted",style:"padding:1.5rem 0;text-align:center;font-size:.9rem"},"Biblioteca vazia."));
+  (exs||[]).forEach(ex=>{
+    grid.append(el("div",{class:"card"},
+      el("div",{class:"row"},el("strong",{style:"font-family:var(--display)"},ex.name),
+        el("div",{},el("button",{class:"iconbtn",onClick:()=>exerciseForm(ex)},"✎"),el("button",{class:"iconbtn",style:"color:var(--rose)",onClick:()=>confirmDialog("Eliminar exercício","Sai da biblioteca.",async()=>{await sb.from("exercises").delete().eq("id",ex.id);render();})},"🗑"))),
+      el("div",{style:"display:flex;gap:.3rem;flex-wrap:wrap;margin:.4rem 0"},
+        ex.exercise_categories?.name?el("span",{class:"badge",style:"background:rgba(20,83,45,.1);color:var(--pitch)"},ex.exercise_categories.name):el("span"),
+        ex.objective?el("span",{class:"badge",style:"background:rgba(232,163,61,.15);color:var(--amber)"},ex.objective):el("span")),
+      el("div",{class:"mono muted",style:"font-size:.75rem"},`⏱ ${ex.duration||0}min ${ex.players?" · 👥 "+ex.players:""} ${ex.space?" · 📍 "+ex.space:""}`),
+      ex.description?el("div",{style:"font-size:.85rem;margin-top:.35rem"},ex.description):el("span")));
+  });
+  c.append(grid);
+}
+function exerciseForm(ex){
+  const b=el("div",{});
+  const f={};
+  const mk=(key,label,opts={})=>{const i=opts.tag==="ta"?el("textarea",{rows:3}):el("input",{type:opts.type||"text"});i.value=ex?.[key]??opts.def??"";if(opts.ph)i.placeholder=opts.ph;f[key]=i;return el("label",{},el("span",{class:"lbl"},label),i);};
+  b.append(mk("name","Nome",{ph:"Ex: Rondo 4x2"}));
+  const cat=el("select",{});(cache.cats||[]).forEach(x=>{const o=el("option",{value:x.id},x.name);if(ex?.category_id===x.id)o.selected=true;cat.append(o);});
+  b.append(el("label",{},el("span",{class:"lbl"},"Categoria"),cat));
+  b.append(el("div",{class:"grid2"},mk("duration","Duração (min)",{type:"number",def:15}),mk("objective","Objetivo",{ph:"Posse, finalização..."})));
+  b.append(el("div",{class:"grid2"},mk("players","Jogadores",{ph:"6 vs 6"}),mk("space","Espaço",{ph:"20x20m"})));
+  b.append(mk("materials","Material",{ph:"Coletes, cones..."}));
+  b.append(mk("description","Descrição / instruções",{tag:"ta"}));
+  b.append(el("button",{class:"btn",onClick:async()=>{
+    if(!f.name.value.trim())return;
+    const payload={name:f.name.value.trim(),category_id:cat.value||null,duration:Number(f.duration.value)||0,objective:f.objective.value,players:f.players.value,space:f.space.value,materials:f.materials.value,description:f.description.value,created_by:me.id};
+    if(ex)await sb.from("exercises").update(payload).eq("id",ex.id);
+    else await sb.from("exercises").insert(payload);
+    $("#modalRoot").innerHTML="";render();
+  }},"Guardar exercício"));
+  openModal(ex?"Editar exercício":"Novo exercício",b);
+}
+
+/* ===================== SESSÕES ===================== */
+async function viewSessoes(c){
+  c.append(teamSelector());
+  sectionHeader(c,"Sessões de Treino","Planeamento por fases e exercícios",
+    activeTeam?el("button",{class:"btn",onClick:()=>sessionCreate()},"+ Sessão"):null);
+  if(!activeTeam)return;
+  const {data:ss}=await sb.from("sessions").select("*").eq("team_id",activeTeam).order("date");
+  const wrap=el("div",{class:"stack"});
+  if(!ss?.length)wrap.append(el("div",{class:"muted",style:"padding:1.5rem 0;text-align:center;font-size:.9rem"},"Sem sessões criadas."));
+  (ss||[]).forEach(s=>{
+    wrap.append(el("div",{class:"item",style:"cursor:pointer",onClick:()=>sessionEditor(s)},
+      el("div",{class:"row",style:"justify-content:flex-start;gap:.7rem"},
+        el("div",{class:"mono",style:"text-align:center"},el("div",{style:"font-weight:600;color:var(--pitch)"},fmtShort(s.date)),el("div",{style:"font-size:.65rem;color:var(--muted)"},s.time?.slice(0,5)||"--:--")),
+        el("div",{},el("div",{style:"font-weight:600"},s.title),el("div",{class:"muted",style:"font-size:.78rem"},s.status==="realizada"?"Realizada":"Planeada"))),
+      el("span",{class:"badge",style:`background:${s.status==="realizada"?"rgba(47,158,68,.15)":"rgba(232,163,61,.15)"};color:${s.status==="realizada"?"var(--grass)":"var(--amber)"}`},s.status==="realizada"?"Realizada":"Planeada")));
+  });
+  c.append(wrap);
+}
+function sessionCreate(){
+  const b=el("div",{});
+  const date=el("input",{type:"date",value:todayISO()}),time=el("input",{type:"time",value:"18:00"}),title=el("input",{value:"Treino"});
+  b.append(el("label",{},el("span",{class:"lbl"},"Data"),date),el("label",{},el("span",{class:"lbl"},"Hora"),time),el("label",{},el("span",{class:"lbl"},"Título"),title));
+  b.append(el("button",{class:"btn",onClick:async()=>{
+    const {data}=await sb.from("sessions").insert({team_id:activeTeam,date:date.value,time:time.value,title:title.value,created_by:me.id}).select().single();
+    $("#modalRoot").innerHTML="";render();if(data)sessionEditor(data);
+  }},"Criar e planear"));
+  openModal("Nova sessão",b);
+}
+async function sessionEditor(s){
+  const {data:phases}=await sb.from("session_phases").select("*, phase_items(*)").eq("session_id",s.id).order("position");
+  const {data:lib}=await sb.from("exercises").select("id,name,duration").order("name");
+  const b=el("div",{});
+  const totalEl=el("span",{class:"mono",style:"font-size:1.4rem;color:var(--pitch);font-weight:600"});
+  function recalcTotal(list){const t=(list||[]).reduce((a,p)=>a+(p.duration||0),0);totalEl.textContent=t;}
+  const list=el("div",{class:"stack"});
+  function drawPhases(phs){
+    list.innerHTML="";recalcTotal(phs);
+    phs.forEach((ph,i)=>{
+      const card=el("div",{class:"card"});
+      const nameI=el("input",{value:ph.name,style:"flex:1"});
+      const durI=el("input",{type:"number",value:ph.duration||0,style:"width:4.5rem"});
+      const save=async()=>{await sb.from("session_phases").update({name:nameI.value,duration:Number(durI.value)||0}).eq("id",ph.id);ph.name=nameI.value;ph.duration=Number(durI.value)||0;recalcTotal(phs);};
+      nameI.addEventListener("change",save);durI.addEventListener("change",save);
+      card.append(el("div",{class:"row",style:"gap:.4rem"},
+        el("span",{class:"badge",style:"background:var(--pitch);color:#fff;width:1.6rem;justify-content:center"},i+1),
+        nameI,durI,el("span",{class:"muted",style:"font-size:.75rem"},"min"),
+        el("button",{class:"iconbtn",style:"color:var(--rose)",onClick:async()=>{await sb.from("session_phases").delete().eq("id",ph.id);reload();}},"🗑")));
+      (ph.phase_items||[]).sort((a,b)=>a.position-b.position).forEach(it=>{
+        card.append(el("div",{class:"item",style:"margin-top:.4rem;background:var(--paper)"},
+          el("span",{},it.name),
+          el("div",{class:"row",style:"gap:.5rem"},el("span",{class:"mono muted",style:"font-size:.75rem"},(it.duration||0)+"min"),
+            el("button",{class:"iconbtn",onClick:async()=>{await sb.from("phase_items").delete().eq("id",it.id);reload();}},"✕"))));
+      });
+      const picker=el("select",{style:"margin-top:.45rem"});
+      picker.append(el("option",{value:""},"+ Adicionar exercício da biblioteca…"));
+      (lib||[]).forEach(x=>picker.append(el("option",{value:x.id},`${x.name} (${x.duration}min)`)));
+      picker.addEventListener("change",async()=>{
+        const ex=(lib||[]).find(x=>x.id===picker.value);if(!ex)return;
+        await sb.from("phase_items").insert({phase_id:ph.id,exercise_id:ex.id,name:ex.name,duration:ex.duration||0,position:(ph.phase_items?.length||0)});
+        reload();
+      });
+      card.append(picker);
+      list.append(card);
+    });
+  }
+  async function reload(){const {data}=await sb.from("session_phases").select("*, phase_items(*)").eq("session_id",s.id).order("position");drawPhases(data||[]);}
+  drawPhases(phases||[]);
+
+  b.append(el("div",{class:"grid3"},
+    el("label",{},el("span",{class:"lbl"},"Data"),(()=>{const i=el("input",{type:"date",value:s.date});i.addEventListener("change",()=>sb.from("sessions").update({date:i.value}).eq("id",s.id));return i;})()),
+    el("label",{},el("span",{class:"lbl"},"Hora"),(()=>{const i=el("input",{type:"time",value:s.time?.slice(0,5)||""});i.addEventListener("change",()=>sb.from("sessions").update({time:i.value}).eq("id",s.id));return i;})()),
+    el("label",{},el("span",{class:"lbl"},"Título"),(()=>{const i=el("input",{value:s.title});i.addEventListener("change",()=>sb.from("sessions").update({title:i.value}).eq("id",s.id));return i;})())));
+  b.append(el("div",{class:"row",style:"margin:.3rem 0 .8rem"},el("div",{},totalEl," ",el("span",{class:"muted",style:"font-size:.85rem"},"min totais"))));
+  b.append(list);
+  const addBtn=el("button",{class:"btn ghost",style:"margin-top:.6rem",onClick:async()=>{
+    const cnt=(await sb.from("session_phases").select("id",{count:"exact",head:true}).eq("session_id",s.id)).count||0;
+    await sb.from("session_phases").insert({session_id:s.id,name:"Nova fase",duration:15,position:cnt});reload();
+  }},"+ Fase");
+  const tplBtn=el("button",{class:"btn ghost",style:"margin:.6rem 0 0 .4rem",onClick:async()=>{
+    const tpl=[["Aquecimento",15],["Parte Principal",40],["Jogo Condicionado",20],["Retorno à Calma",10]];
+    for(let i=0;i<tpl.length;i++)await sb.from("session_phases").insert({session_id:s.id,name:tpl[i][0],duration:tpl[i][1],position:i});
+    reload();
+  }},"Usar modelo padrão");
+  b.append(el("div",{},addBtn,tplBtn));
+  b.append(el("div",{class:"row",style:"margin-top:1rem;padding-top:.8rem;border-top:1px solid var(--line)"},
+    el("button",{class:"btn ghost danger",onClick:()=>confirmDialog("Eliminar sessão","A sessão e o plano serão removidos.",async()=>{await sb.from("sessions").delete().eq("id",s.id);$("#modalRoot").innerHTML="";render();})},"Eliminar"),
+    el("button",{class:"btn",onClick:async()=>{const ns=s.status==="realizada"?"planeada":"realizada";await sb.from("sessions").update({status:ns}).eq("id",s.id);$("#modalRoot").innerHTML="";render();}},s.status==="realizada"?"Reverter":"Marcar realizada")));
+  openModal("Planear sessão",b);
+}
+
+/* ===================== PRESENÇAS ===================== */
+async function viewPresencas(c){
+  c.append(teamSelector());
+  sectionHeader(c,"Presenças","Assiduidade por sessão");
+  if(!activeTeam)return;
+  const {data:players}=await sb.from("players").select("*").eq("team_id",activeTeam).order("number");
+  const {data:ss}=await sb.from("sessions").select("*").eq("team_id",activeTeam).order("date",{ascending:false});
+  if(!players?.length||!ss?.length){c.append(el("div",{class:"muted",style:"padding:1rem 0;font-size:.9rem"},"Precisas de atletas e de pelo menos uma sessão."));return;}
+  const sel=el("select",{style:"margin-bottom:.8rem"});
+  ss.forEach(s=>sel.append(el("option",{value:s.id},`${fmtShort(s.date)} — ${s.title}`)));
+  c.append(el("label",{},el("span",{class:"lbl"},"Sessão"),sel));
+  const board=el("div",{class:"stack"});c.append(board);
+  async function draw(){
+    board.innerHTML="";
+    const sid=sel.value;
+    const {data:att}=await sb.from("attendance").select("*").eq("session_id",sid);
+    const map={};(att||[]).forEach(a=>map[a.player_id]=a.status);
+    players.forEach(p=>{
+      const opts=el("div",{class:"row",style:"gap:.3rem"});
+      [["presente","Presente","var(--grass)"],["ausente","Ausente","var(--rose)"],["justificada","Justif.","var(--amber)"]].forEach(([v,lbl,col])=>{
+        const on=map[p.id]===v;
+        opts.append(el("button",{class:"pill"+(on?" on":""),style:on?`background:${col};border-color:${col}`:"",onClick:async()=>{
+          if(map[p.id]===v){await sb.from("attendance").delete().eq("session_id",sid).eq("player_id",p.id);}
+          else{await sb.from("attendance").upsert({session_id:sid,player_id:p.id,status:v});}
+          draw();
+        }},lbl));
+      });
+      board.append(el("div",{class:"item"},el("span",{},p.name),opts));
+    });
+  }
+  sel.addEventListener("change",draw);draw();
+}
+
+/* ===================== AVALIAÇÕES ===================== */
+async function viewAvaliacoes(c){
+  c.append(teamSelector());
+  sectionHeader(c,"Avaliações","Evolução individual dos atletas");
+  if(!activeTeam)return;
+  const {data:players}=await sb.from("players").select("*").eq("team_id",activeTeam).order("number");
+  if(!players?.length){c.append(el("div",{class:"muted",style:"font-size:.9rem"},"Sem atletas."));return;}
+  const sel=el("select",{style:"margin-bottom:.8rem"});
+  players.forEach(p=>sel.append(el("option",{value:p.id},p.name)));
+  c.append(el("label",{},el("span",{class:"lbl"},"Atleta"),sel));
+  const box=el("div",{});c.append(box);
+  const ATTRS=[["technica","Técnica","#14532D"],["fisica","Física","#2F9E44"],["tatica","Tática","#E8A33D"],["psicologica","Psicológica","#C1453B"]];
+  async function draw(){
+    box.innerHTML="";
+    const pid=sel.value;
+    // new eval form
+    const form=el("div",{class:"card",style:"margin-bottom:.8rem"});
+    form.append(el("strong",{style:"font-family:var(--display)"},"Nova avaliação"));
+    const date=el("input",{type:"date",value:todayISO(),style:"margin:.4rem 0"});
+    form.append(el("label",{},el("span",{class:"lbl"},"Data"),date));
+    const vals={};
+    ATTRS.forEach(([k,lbl,col])=>{
+      const out=el("span",{class:"mono",style:`color:${col}`},"3/5");
+      const r=el("input",{type:"range",min:1,max:5,value:3});r.addEventListener("input",()=>out.textContent=r.value+"/5");
+      vals[k]=r;
+      form.append(el("div",{style:"margin-bottom:.4rem"},el("div",{class:"row"},el("span",{style:"font-size:.8rem"},lbl),out),r));
+    });
+    const notes=el("textarea",{rows:2,placeholder:"Notas..."});
+    form.append(el("label",{},el("span",{class:"lbl"},"Notas"),notes));
+    form.append(el("button",{class:"btn",onClick:async()=>{
+      await sb.from("evaluations").insert({player_id:pid,date:date.value,technica:+vals.technica.value,fisica:+vals.fisica.value,tatica:+vals.tatica.value,psicologica:+vals.psicologica.value,notes:notes.value,created_by:me.id});
+      draw();toast("Avaliação guardada.");
+    }},"Guardar avaliação"));
+    box.append(form);
+    // history
+    const {data:hist}=await sb.from("evaluations").select("*").eq("player_id",pid).order("date",{ascending:false});
+    box.append(el("h2",{style:"font-size:1.05rem"},"Histórico"));
+    if(!hist?.length)box.append(el("div",{class:"muted",style:"font-size:.9rem"},"Sem avaliações."));
+    (hist||[]).forEach(e=>{
+      const card=el("div",{class:"card",style:"margin-bottom:.5rem"});
+      card.append(el("div",{class:"row"},el("span",{class:"mono",style:"font-weight:600"},fmtShort(e.date)),el("button",{class:"iconbtn",style:"color:var(--rose)",onClick:async()=>{await sb.from("evaluations").delete().eq("id",e.id);draw();}},"🗑")));
+      const bars=el("div",{class:"grid2",style:"margin-top:.4rem"});
+      ATTRS.forEach(([k,lbl,col])=>{
+        bars.append(el("div",{},
+          el("div",{style:"height:.4rem;background:var(--paper);border-radius:1rem;overflow:hidden"},el("div",{style:`height:100%;width:${(e[k]/5)*100}%;background:${col}`})),
+          el("span",{class:"muted",style:"font-size:.68rem"},`${lbl} ${e[k]}/5`)));
+      });
+      card.append(bars);
+      if(e.notes)card.append(el("div",{style:"font-size:.85rem;margin-top:.35rem"},e.notes));
+      box.append(card);
+    });
+  }
+  sel.addEventListener("change",draw);draw();
+}
+
+/* ===================== GESTÃO (coordenador) ===================== */
+async function viewGestao(c){
+  sectionHeader(c,"Gestão do Clube","Equipas, escalões e equipa técnica",
+    el("button",{class:"btn",onClick:()=>teamForm()},"+ Equipa"));
+  const wrap=el("div",{class:"stack"});
+  const {data:staff}=await sb.from("team_staff").select("*, profiles(full_name)");
+  for(const t of teams){
+    const tcard=el("div",{class:"card"});
+    tcard.append(el("div",{class:"row"},
+      el("div",{},el("strong",{style:"font-family:var(--display)"},t.name),el("span",{class:"muted",style:"font-size:.8rem"},t.escalao?" · "+t.escalao:"")),
+      el("div",{},el("button",{class:"iconbtn",onClick:()=>teamForm(t)},"✎"),el("button",{class:"iconbtn",style:"color:var(--rose)",onClick:()=>confirmDialog("Eliminar equipa","Remove a equipa e os seus dados.",async()=>{await sb.from("teams").delete().eq("id",t.id);await loadTeams();render();})},"🗑"))));
+    const mine=(staff||[]).filter(s=>s.team_id===t.id);
+    tcard.append(el("div",{class:"muted",style:"font-size:.78rem;margin-top:.4rem"},"Treinadores: "+(mine.map(s=>s.profiles?.full_name).filter(Boolean).join(", ")||"nenhum associado")));
+    tcard.append(el("button",{class:"btn ghost",style:"margin-top:.5rem;font-size:.8rem",onClick:()=>assignStaff(t)},"Gerir treinadores"));
+    wrap.append(tcard);
+  }
+  if(!teams.length)wrap.append(el("div",{class:"muted",style:"padding:1rem 0;font-size:.9rem"},"Ainda não há equipas. Cria a primeira."));
+  c.append(wrap);
+
+  // members list
+  c.append(el("h2",{style:"font-size:1.05rem;margin-top:1.5rem"},"Equipa técnica registada"));
+  const {data:profs}=await sb.from("profiles").select("*").order("full_name");
+  const tbl=el("table",{});
+  tbl.append(el("tr",{},el("th",{},"Nome"),el("th",{},"Papel")));
+  (profs||[]).forEach(p=>{
+    const roleSel=el("select",{style:"max-width:9rem"});
+    ["treinador","coordenador"].forEach(r=>{const o=el("option",{value:r},r==="coordenador"?"Coordenador":"Treinador");if(p.role===r)o.selected=true;roleSel.append(o);});
+    roleSel.addEventListener("change",async()=>{await sb.from("profiles").update({role:roleSel.value}).eq("id",p.id);toast("Papel atualizado.");});
+    tbl.append(el("tr",{},el("td",{},p.full_name||"—"),el("td",{},roleSel)));
+  });
+  c.append(tbl);
+  c.append(el("p",{class:"muted",style:"font-size:.78rem;margin-top:.6rem"},"Para um treinador aparecer aqui, primeiro tem de criar conta na plataforma. Depois associa-o a uma equipa em “Gerir treinadores”."));
+}
+function teamForm(t){
+  const b=el("div",{});
+  const name=el("input",{value:t?.name||"",placeholder:"Ex: Sub-15"}),esc=el("input",{value:t?.escalao||"",placeholder:"Ex: Iniciados"});
+  b.append(el("label",{},el("span",{class:"lbl"},"Nome da equipa"),name),el("label",{},el("span",{class:"lbl"},"Escalão"),esc));
+  b.append(el("button",{class:"btn",onClick:async()=>{
+    if(!name.value.trim())return;
+    if(t)await sb.from("teams").update({name:name.value.trim(),escalao:esc.value}).eq("id",t.id);
+    else await sb.from("teams").insert({name:name.value.trim(),escalao:esc.value});
+    $("#modalRoot").innerHTML="";await loadTeams();render();
+  }},"Guardar"));
+  openModal(t?"Editar equipa":"Nova equipa",b);
+}
+async function assignStaff(t){
+  const {data:profs}=await sb.from("profiles").select("*").order("full_name");
+  const {data:cur}=await sb.from("team_staff").select("*").eq("team_id",t.id);
+  const curIds=new Set((cur||[]).map(s=>s.profile_id));
+  const b=el("div",{});
+  b.append(el("p",{class:"muted",style:"font-size:.85rem"},"Seleciona quem trabalha nesta equipa:"));
+  (profs||[]).forEach(p=>{
+    const on=curIds.has(p.id);
+    const btn=el("button",{class:"pill"+(on?" on":""),style:"margin:.2rem",onClick:async()=>{
+      if(curIds.has(p.id)){await sb.from("team_staff").delete().eq("team_id",t.id).eq("profile_id",p.id);curIds.delete(p.id);btn.classList.remove("on");}
+      else{await sb.from("team_staff").insert({team_id:t.id,profile_id:p.id,role_in_team:"adjunto"});curIds.add(p.id);btn.classList.add("on");}
+    }},p.full_name||"sem nome");
+    b.append(btn);
+  });
+  b.append(el("div",{style:"margin-top:1rem"},el("button",{class:"btn",onClick:()=>{$("#modalRoot").innerHTML="";render();}},"Concluir")));
+  openModal("Treinadores · "+t.name,b);
+}
+
+/* init */
+(async()=>{const {data:{session}}=await sb.auth.getSession();session?boot():showAuth();})();
+</script>
+</body>
+</html>
